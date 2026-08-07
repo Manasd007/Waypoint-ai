@@ -5,13 +5,15 @@ import {
   MouseEvent,
   useState,
   useEffect,
+  useRef,
 } from "react";
 import { Loading } from "@/components/shared/Loading";
 import { ControllerRenderProps, UseFormReturn } from "react-hook-form";
 import { formSchemaType } from "@/components/NewPlanForm";
 
-interface PlacePrediction {
-  place_id: string;
+interface CityResult {
+  id: number;
+  name: string;
   description: string;
 }
 
@@ -30,154 +32,83 @@ const PlacesAutoComplete = ({
   selectedFromList,
   setSelectedFromList,
 }: PlacesAutoCompleteProps) => {
-  const [showReults, setShowResults] = useState(false);
-  const [predictions, setPredictions] = useState<PlacePrediction[]>([]);
+  const [showResults, setShowResults] = useState(false);
+  const [predictions, setPredictions] = useState<CityResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const isEnglish = (text: string) => /^[A-Za-z0-9\s,.-]+$/.test(text);
+  const abortRef = useRef<AbortController | null>(null);
 
-  // Debug: Log API key status (remove in production)
-  useEffect(() => {
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-    if (!apiKey) {
-      console.warn('⚠️ Google Maps API key is not configured. Please set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY in your environment variables.');
-    } else {
-      console.log('✅ Google Maps API key is configured');
-    }
-  }, []);
-
-  // Get place predictions using the newer Places API
-  const getPlacePredictions = async (input: string) => {
-    if (!input.trim()) {
+  const searchCities = async (input: string) => {
+    if (!input.trim() || input.trim().length < 2) {
       setPredictions([]);
       return;
     }
 
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-    if (!apiKey) {
-      console.error('Google Maps API key is not configured');
-      setPredictions([]);
-      return;
-    }
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setIsLoading(true);
     try {
-      // Use a proxy approach to avoid CORS issues
-      const response = await fetch('/api/places/autocomplete', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          input: input,
-          types: '(regions)',
-          apiKey: apiKey
-        })
-      });
-      
+      const response = await fetch(
+        `/api/cities/search?q=${encodeURIComponent(input.trim())}`,
+        { signal: controller.signal }
+      );
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const data = await response.json();
-      
-      if (data.status === 'OK') {
-        setPredictions(data.predictions || []);
-      } else if (data.status === 'REQUEST_DENIED') {
-        console.error('Google Maps API request denied. Check your API key and billing setup.');
-        setPredictions([]);
-      } else if (data.status === 'OVER_QUERY_LIMIT') {
-        console.error('Google Maps API quota exceeded.');
-        setPredictions([]);
-      } else {
-        console.error('Google Maps API error:', data.status, data.error_message);
-        setPredictions([]);
-      }
+      setPredictions(data.results ?? []);
     } catch (error) {
-      console.error('Error getting place predictions:', error);
-      // Fallback: try direct API call as backup
-      try {
-        const directResponse = await fetch(
-          `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&types=(regions)&key=${apiKey}`
-        );
-        
-        if (directResponse.ok) {
-          const directData = await directResponse.json();
-          if (directData.status === 'OK') {
-            setPredictions(directData.predictions || []);
-            return;
-          }
-        }
-      } catch (fallbackError) {
-        console.error('Fallback API call also failed:', fallbackError);
-      }
+      if (error instanceof Error && error.name === "AbortError") return;
+      console.error("Error searching cities:", error);
       setPredictions([]);
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   };
 
-  const hadleSelectItem = (
+  const handleSelectItem = (
     e: MouseEvent<HTMLLIElement>,
-    description: string
+    city: CityResult
   ) => {
     e.stopPropagation();
-    onPlaceSelect(description, description);
-
+    onPlaceSelect(String(city.id), city.description);
+    form.setValue("placeName", city.description, { shouldValidate: true });
+    form.clearErrors("placeName");
     setShowResults(false);
-
-    // Assuming you want to clear the input field
-    // This is a placeholder implementation. You might want to adjust this based on your actual implementation
-    // For example, you might want to clear the input field only if the item is selected from the list
-    // or if the item is selected from the map
-    // or if the item is selected from any other source
-    // or if the item is selected from a combination of sources
-    // or if the item is selected from a combination of sources and the input field should be cleared
-    // or if the item is selected from a combination of sources and the input field should not be cleared
-    // or if the item is selected from a combination of sources and the input field should be cleared only if the item is selected from the list
-    // or if the item is selected from a combination of sources and the input field should be cleared only if the item is selected from the map
-    // or if the item is selected from a combination of sources and the input field should be cleared only if the item is selected from the list and the map
-    form.setValue("placeName", description);
+    setPredictions([]);
   };
 
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.value) {
-      field.onChange(e.target.value);
-      return;
-    }
-    if (!isEnglish(e.target.value)) {
-      form.setError("placeName", {
-        message: "This tool supports only english as input as of now.",
-        type: "custom",
-      });
+    const value = e.target.value;
+    field.onChange(value);
+
+    if (!value) {
+      setShowResults(false);
+      setPredictions([]);
+      if (selectedFromList) {
+        setSelectedFromList(false);
+      }
       return;
     }
 
     if (selectedFromList) {
-      form.setError("placeName", {
-        message: "Place should be selected from the list",
-        type: "custom",
-      });
       setSelectedFromList(false);
     }
 
-    const value = e.target.value;
-    field.onChange(e.target.value);
-
-    //predictions
-    if (value) {
-      getPlacePredictions(value);
-      setShowResults(true);
-    } else {
-      setShowResults(false);
-      setPredictions([]);
-    }
+    setShowResults(true);
   };
 
-  // Debounce search to avoid too many API calls
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      if (field.value) {
-        getPlacePredictions(field.value);
+      if (field.value && field.value.length >= 2) {
+        searchCities(field.value);
+      } else {
+        setPredictions([]);
       }
     }, 300);
 
@@ -191,6 +122,9 @@ const PlacesAutoComplete = ({
           type="text"
           placeholder="Search for your destination city..."
           onChange={handleSearch}
+          onFocus={() => {
+            if (predictions.length > 0) setShowResults(true);
+          }}
           onBlur={() => setShowResults(false)}
           value={field.value}
         />
@@ -200,7 +134,7 @@ const PlacesAutoComplete = ({
           </div>
         )}
       </div>
-      {showReults && predictions.length > 0 && (
+      {showResults && predictions.length > 0 && (
         <div
           className="absolute w-full
         mt-2 shadow-md rounded-xl p-1 bg-background max-h-80 overflow-auto
@@ -218,8 +152,8 @@ const PlacesAutoComplete = ({
                 flex justify-between items-center
                 hover:bg-muted hover:rounded-lg
                 px-1 py-2 text-sm"
-                onClick={(e) => hadleSelectItem(e, item.description)}
-                key={item.place_id}
+                onClick={(e) => handleSelectItem(e, item)}
+                key={item.id}
               >
                 {item.description}
               </li>

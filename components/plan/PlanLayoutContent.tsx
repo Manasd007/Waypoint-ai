@@ -1,6 +1,7 @@
 "use client";
 import PlanContextProvider from "@/contexts/PlanContextProvider";
 import Sidebar from "@/components/plan/Sidebar";
+import AmbientBackground from "@/components/common/AmbientBackground";
 import {ReactNode} from "react";
 
 const PlanLayoutContent = ({
@@ -12,10 +13,11 @@ const PlanLayoutContent = ({
   children: ReactNode;
   isPublic: boolean;
 }) => {
-  
+
   return (
     <PlanContextProvider planId={planId} isPublic={isPublic}>
-      <div className="w-full lg:px-20 px-5 py-6 min-h-[calc(100svh-6.5rem)] bg-background">
+      <div className="relative overflow-hidden w-full lg:px-20 px-5 py-6 min-h-[calc(100svh-6.5rem)] bg-gradient-to-b from-sky-100 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
+        <AmbientBackground />
         <div className="md:grid md:grid-cols-5 lg:gap-2 md:gap-5 gap-3">
           <div
             className="hidden md:flex md:col-span-1 

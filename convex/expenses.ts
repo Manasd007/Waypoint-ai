@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query, QueryCtx } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
 import { getIdentityOrThrow } from "./utils";
 
 export const createExpense = mutation({
@@ -90,7 +89,6 @@ export const getExpenses = query({
       return null;
     }
 
-    const { subject } = identity;
     const expenses = await ctx.db
       .query("expenses")
       .filter((q) => q.eq(q.field("planId"), planId))

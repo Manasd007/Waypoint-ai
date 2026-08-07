@@ -1,77 +1,135 @@
-import {cn} from "@/lib/utils";
-import arrow from "@/public/arrow.png";
-import {Lightbulb, LogIn, PlaneTakeoff} from "lucide-react";
-import Image from "next/image";
-import {ReactNode} from "react";
+import {
+  LogIn,
+  PencilLine,
+  Sparkles,
+  SlidersHorizontal,
+  Share2,
+  Plane,
+  type LucideIcon,
+} from "lucide-react";
+
+type Step = {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+};
+
+const steps: Step[] = [
+  {
+    icon: LogIn,
+    title: "Sign in",
+    description: "Create your account in seconds.",
+  },
+  {
+    icon: PencilLine,
+    title: "Describe your trip",
+    description:
+      "Add your destination, dates, companions and the activities you love.",
+  },
+  {
+    icon: Sparkles,
+    title: "Generate with AI",
+    description:
+      "One click builds your itinerary, top places, weather, cuisine and packing list.",
+  },
+  {
+    icon: SlidersHorizontal,
+    title: "Refine and track",
+    description: "Edit any section and log spending in the expense tracker.",
+  },
+  {
+    icon: Share2,
+    title: "Invite and share",
+    description: "Plan together with friends, then publish to the community.",
+  },
+];
 
 const HowItWorks = () => {
   return (
     <section
       id="how-it-works"
-      className="min-h-[100svh] bg-background/90 w-full flex justify-center items-center px-5 md:px-0 py-10 md:py-0"
+      className="flex w-full items-center justify-center px-5 py-20 md:py-28"
     >
-      <div className="flex flex-col gap-20">
-        <section className="flex flex-col gap-5">
-          <h2 className="text-blue-500 text-center text-lg font-bold tracking-wide">
-            How it works?
+      <div className="flex w-full max-w-6xl flex-col gap-16">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-bold uppercase tracking-widest text-blue-500">
+            How it works
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-5xl">
+            From sign in to takeoff
           </h2>
-          <h3 className="text-foreground text-center md:text-3xl text-xl font-bold">
-            Craft Your Ideal Journey Swiftly
-          </h3>
-        </section>
-        <section className="flex items-center justify-center gap-28 w-full h-full flex-col md:flex-row">
-          <Item
-            text="Login"
-            description="Log in to start your journey."
-            icon={<LogIn className="h-8 w-8 text-blue-500 dark:text-foreground" />}
-            className="rotate-[202deg] hidden md:block"
-          />
-          <Item
-            text="Key in the travel idea"
-            description="Tell us about your ideal trip"
-            icon={<Lightbulb className="h-8 w-8 text-blue-500 dark:text-foreground" />}
-            className="transform rotate-[350deg] -scale-x-100 hidden md:block"
-          />
+        </div>
 
-          <Item
-            text="Get AI Plan"
-            description="Get your AI-driven tailored travel plan"
-            icon={<PlaneTakeoff className="h-8 w-8 text-blue-500 dark:text-foreground" />}
-            className="hidden"
-          />
-        </section>
+        <ol className="relative hidden items-start justify-between md:flex">
+
+          <div className="absolute left-[6%] right-[6%] top-9 -z-0 border-t-2 border-dashed border-blue-500/40" />
+
+          {steps.map((step, index) => (
+            <Waypoint key={step.title} step={step} index={index + 1} />
+          ))}
+
+          <li className="relative z-10 flex w-40 flex-col items-center text-center">
+            <div className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-500 shadow-lg shadow-blue-500/30">
+              <Plane className="h-8 w-8 -rotate-45 text-white" />
+            </div>
+            <h3 className="mt-4 font-display text-base font-bold">Takeoff</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Your trip is ready to go.
+            </p>
+          </li>
+        </ol>
+
+        <ol className="relative flex flex-col gap-8 md:hidden">
+          <div className="absolute bottom-10 left-7 top-7 -z-0 border-l-2 border-dashed border-blue-500/40" />
+
+          {steps.map((step, index) => (
+            <li key={step.title} className="relative z-10 flex items-start gap-4">
+              <NodeCircle icon={step.icon} index={index + 1} />
+              <div className="pt-1.5">
+                <h3 className="font-display text-base font-bold">
+                  {step.title}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {step.description}
+                </p>
+              </div>
+            </li>
+          ))}
+
+          <li className="relative z-10 flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-500 shadow-lg shadow-blue-500/30">
+              <Plane className="h-6 w-6 -rotate-45 text-white" />
+            </div>
+            <h3 className="font-display text-base font-bold">Takeoff</h3>
+          </li>
+        </ol>
       </div>
     </section>
   );
 };
 
-const Item = ({
-  text,
-  icon,
-  description,
-  className,
-}: {
-  text: string;
-  icon: ReactNode;
-  description: string;
-  className?: string;
-}) => {
+const Waypoint = ({ step, index }: { step: Step; index: number }) => {
   return (
-    <article className="flex flex-col items-center justify-center gap-5 relative">
-      <div className="bg-muted w-24 h-24 rounded-2xl shadow-2xl items-center flex justify-center">
-        {icon}
-      </div>
-      <span className="font-bold tracking-wide text-lg mt-5">{text}</span>
-      <span className="text-sm w-2/3 text-center text-muted-foreground">{description}</span>
+    <li className="relative z-10 flex w-40 flex-col items-center text-center">
+      <NodeCircle icon={step.icon} index={index} />
+      <h3 className="mt-4 font-display text-base font-bold">{step.title}</h3>
+      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+        {step.description}
+      </p>
+    </li>
+  );
+};
 
-      <Image
-        src={arrow}
-        width={100}
-        height={100}
-        alt="arrow"
-        className={cn("absolute -right-[120px] top-[15%] opacity-40", className)}
-      />
-    </article>
+const NodeCircle = ({ icon: Icon, index }: { icon: LucideIcon; index: number }) => {
+  return (
+    <div className="relative shrink-0">
+      <div className="glass-card flex h-14 w-14 items-center justify-center rounded-full md:h-[4.5rem] md:w-[4.5rem]">
+        <Icon className="h-6 w-6 text-blue-500 md:h-7 md:w-7" />
+      </div>
+      <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-500 text-xs font-bold text-white shadow-md">
+        {index}
+      </span>
+    </div>
   );
 };
 

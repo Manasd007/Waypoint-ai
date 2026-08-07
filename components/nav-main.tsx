@@ -45,7 +45,7 @@ export function NavMain({
 
   const onChangeCompanionControl = useCallback(
     (companionId: string) => {
-      // If the same companion is clicked again, unselect it
+
       const newCompanionId =
         filters.companionId === companionId ? "" : companionId;
 
@@ -62,12 +62,9 @@ export function NavMain({
   return (
     <SidebarGroup>
       <SidebarMenu>
-        {/* <ActiveFiltersSection
-          filters={filters}
-          clearFilters={resetAllFilters}
-        /> */}
+
         <SidebarMenuItem
-        // className="mt-5"
+
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex h-16 gap-2 items-center">

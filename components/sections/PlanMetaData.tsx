@@ -187,7 +187,6 @@ const PublishPlan = ({
     } catch (error) {
       if (error instanceof ConvexError) {
         const msg = error.data as string;
-        console.log(msg);
         toast({
           title: "Incomplete Travel Plan",
           description: msg,

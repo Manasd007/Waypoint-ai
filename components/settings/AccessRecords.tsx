@@ -7,6 +7,9 @@ import { getDisplayName } from "@/lib/utils";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache/hooks";
 import { useTransition } from "react";
+import { Badge } from "@/components/ui/badge";
+import UserAvatar from "@/components/common/UserAvatar";
+import { CheckCircle2 } from "lucide-react";
 
 const AccessRecords = ({ planId }: { planId: string }) => {
   const records = useQuery(api.access.getPlanAccessRecords, {
@@ -28,32 +31,42 @@ const AccessRecords = ({ planId }: { planId: string }) => {
 
   if (!records || records.length === 0) return null;
   return (
-    <div className="mt-5">
-      <div className="mb-2 font-bold text-sm">
-        People having access to this plan
+    <div>
+      <div className="mb-3 flex items-center gap-2">
+        <h3 className="text-sm font-semibold">People with access</h3>
+        <Badge variant="success">{records.length}</Badge>
       </div>
-      <div className="flex flex-col gap-3 max-w-lg">
-        {records.map((record) => (
-          <div
-            key={record._id}
-            className="px-5 py-2 
-                        border border-solid border-border 
-                        shadow-sm rounded-md
-                        flex gap-5 justify-between items-center"
-          >
-            <span className="text-sm text-muted-foreground">
-              {getDisplayName(record.firstName, record.lastName, record.email)}
-            </span>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => revokeEmailInvite(record._id, record.email)}
-              disabled={isPending}
+      <div className="flex max-w-lg flex-col gap-2">
+        {records.map((record) => {
+          const name = getDisplayName(
+            record.firstName,
+            record.lastName,
+            record.email
+          );
+          return (
+            <div
+              key={record._id}
+              className="flex items-center gap-3 rounded-lg border border-border p-3"
             >
-              Revoke
-            </Button>
-          </div>
-        ))}
+              <UserAvatar name={name} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{name}</p>
+                <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="h-3 w-3" /> Has access
+                </span>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => revokeEmailInvite(record._id, record.email)}
+                disabled={isPending}
+              >
+                Revoke
+              </Button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

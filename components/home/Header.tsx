@@ -4,57 +4,53 @@ import { AuthLoading, Authenticated, Unauthenticated } from "convex/react";
 import { SignInButton, UserButton } from "@clerk/nextjs";
 
 import { Loading } from "@/components/shared/Loading";
-import { cn } from "@/lib/utils";
 import { ThemeDropdown } from "@/components/ThemeDropdown";
 import Logo from "@/components/common/Logo";
 import MenuItems from "@/components/home/MenuItems";
 import MobileMenu from "@/components/home/MobileMenu";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 const Header = () => {
   return (
-    <header
-      className={cn(
-        "w-full border-b bottom-2 border-border/40 z-50 sticky top-0",
-        "bg-background backdrop-blur supports-[backdrop-filter]:bg-background/60"
-      )}
-    >
-      <nav className="lg:px-20 px-5 py-3 mx-auto">
-        <div className="flex justify-evenly w-full">
-          <Logo />
-          <div className="hidden md:flex items-center justify-center">
-            <ul className="flex gap-8 items-center text-sm">
-              <MenuItems />
-            </ul>
-          </div>
-          <div className="md:hidden flex gap-6 flex-1">
-            <MobileMenu />
-          </div>
-          <div className="flex gap-4 justify-end items-center flex-1">
-            <AuthLoading>
-              <Loading />
-            </AuthLoading>
-            <Unauthenticated>
-              <ThemeDropdown />
-              <SignInButton mode="modal" />
-            </Unauthenticated>
-            <Authenticated>
-              <div className="flex justify-center items-center gap-2">
-                <Link
-                  href="dashboard"
-                  className="hover:underline cursor-pointer hover:underline-offset-4 text-sm text-foreground"
-                  scroll
-                >
-                  Dashboard
-                </Link>
+    <header className="sticky top-0 z-50 w-full px-3 pt-3 md:px-6 md:pt-4">
+      <div className="glass-card mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-2xl px-3 py-2 md:px-5 md:py-2.5">
+        <Logo />
 
-                <ThemeDropdown />
-                <UserButton afterSignOutUrl="/" />
-              </div>
-            </Authenticated>
-          </div>
+        <div className="flex flex-1 md:hidden">
+          <MobileMenu />
         </div>
-      </nav>
+
+        <nav className="hidden md:block">
+          <ul className="flex items-center gap-1 text-sm font-medium">
+            <MenuItems />
+          </ul>
+        </nav>
+
+        <div className="flex flex-1 items-center justify-end gap-2 md:gap-3">
+          <ThemeDropdown />
+          <AuthLoading>
+            <Loading />
+          </AuthLoading>
+          <Unauthenticated>
+            <SignInButton mode="modal" forceRedirectUrl="/dashboard">
+              <Button className="rounded-full bg-blue-600 px-5 font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-blue-700">
+                Sign in
+              </Button>
+            </SignInButton>
+          </Unauthenticated>
+          <Authenticated>
+            <Button
+              asChild
+              variant="ghost"
+              className="hidden rounded-full font-medium sm:inline-flex"
+            >
+              <Link href="/dashboard">Dashboard</Link>
+            </Button>
+            <UserButton afterSignOutUrl="/" />
+          </Authenticated>
+        </div>
+      </div>
     </header>
   );
 };

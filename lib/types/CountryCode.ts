@@ -1,5 +1,3 @@
-// ISO 3166 COUNTRY CODES
-
 export type CountryCode =
     | 'AF'
     | 'AX'

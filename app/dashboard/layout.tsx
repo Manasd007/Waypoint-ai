@@ -1,4 +1,5 @@
 import Header from "@/components/dashboard/Header";
+import AmbientBackground from "@/components/common/AmbientBackground";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -44,7 +45,8 @@ export default function RootLayout({
   return (
     <>
       <Header />
-      <main className="flex min-h-[calc(100svh-4rem)] flex-col items-center bg-blue-50/40">
+      <main className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center overflow-hidden bg-gradient-to-b from-sky-100 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
+        <AmbientBackground />
         {children}
       </main>
     </>

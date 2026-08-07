@@ -146,6 +146,11 @@ const CreditContent = ({
   freeCredits: number;
   email: string | undefined;
 }) => {
+
+  const paymentPageUrl = process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_PAGE_URL;
+  const isPaymentConfigured = /^https?:\/\//.test(paymentPageUrl ?? "");
+  const purchaseHref = `${paymentPageUrl}${email ? `/?email=${email} ` : ``}`;
+
   return (
     <div>
       {boughtCredits > 0 || freeCredits > 0 ? (
@@ -172,19 +177,34 @@ const CreditContent = ({
         </div>
       )}
 
-      <Link
-        className={cn(
-          buttonVariants({ variant: "default" }),
-          "bg-blue-500 text-white hover:bg-blue-700",
-          "flex gap-1 justify-center items-center mt-2 mb-1"
-        )}
-        href={`${process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_PAGE_URL}${
-          email ? `/?email=${email} ` : ``
-        }`}
-      >
-        <LockIcon className="w-4 h-4" />
-        <span>Purchase Credits</span>
-      </Link>
+      {isPaymentConfigured ? (
+        <Link
+          className={cn(
+            buttonVariants({ variant: "default" }),
+            "bg-blue-500 text-white hover:bg-blue-700",
+            "flex gap-1 justify-center items-center mt-2 mb-1"
+          )}
+          href={purchaseHref}
+        >
+          <LockIcon className="w-4 h-4" />
+          <span>Purchase Credits</span>
+        </Link>
+      ) : (
+        <div className="mt-2 mb-1">
+          <Button
+            variant="default"
+            disabled
+            className="flex w-full gap-1 justify-center items-center"
+          >
+            <LockIcon className="w-4 h-4" />
+            <span>Purchase Credits</span>
+          </Button>
+          <p className="mt-1 text-center text-[11px] text-muted-foreground">
+            Payments are not configured yet. Set
+            NEXT_PUBLIC_RAZORPAY_PAYMENT_PAGE_URL to enable purchasing.
+          </p>
+        </div>
+      )}
       <div className="flex gap-1 justify-end">
         <svg
           width="12"

@@ -3,7 +3,6 @@
 import {Button} from "@/components/ui/button";
 import {useEffect, useRef, useState} from "react";
 import {AiOutlineClose, AiOutlineMenu} from "react-icons/ai";
-import Link from "next/link";
 import {cn} from "@/lib/utils";
 import MenuItems from "@/components/home/MenuItems";
 import Logo from "@/components/common/Logo";

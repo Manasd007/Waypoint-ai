@@ -16,7 +16,7 @@ export async function generateMetadata(
     params: Promise<{ planId: string }>;
   },
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _: ResolvingMetadata // unused, so underscore
+  _: ResolvingMetadata
 ): Promise<Metadata> {
   const { planId } = await params;
 

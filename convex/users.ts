@@ -10,7 +10,6 @@ import {
 import { ConvexError, v } from "convex/values";
 import { Doc } from "./_generated/dataModel";
 
-/** Get user by Clerk use id (AKA "subject" on auth)  */
 export const getUser = internalQuery({
   args: { subject: v.string() },
   async handler(ctx, args) {
@@ -18,7 +17,6 @@ export const getUser = internalQuery({
   },
 });
 
-/** Create a new Clerk user or update existing Clerk user data. */
 export const createUser = internalMutation({
   args: {
     userId: v.string(),
@@ -35,7 +33,7 @@ export const createUser = internalMutation({
     if (userRecord === null) {
       await ctx.db.insert("users", {
         userId,
-        credits: 10, // Start with 10 free credits
+        credits: 10,
         email,
         firstName,
         lastName,
@@ -45,11 +43,6 @@ export const createUser = internalMutation({
   },
 });
 
-/**
- * Called by the client whenever it mounts.
- * If the user already exists, returns their credit balance.
- * If not, creates the row with 10 free credits and returns 10.
- */
 export const getOrCreateUser = mutation({
   args: { clerkId: v.string() },
   handler: async (ctx, { clerkId }) => {
@@ -60,17 +53,16 @@ export const getOrCreateUser = mutation({
 
     if (existing) return existing.credits;
 
-    const id = await ctx.db.insert("users", {
+    await ctx.db.insert("users", {
       userId: clerkId,
-      credits: 10, // 🎁 free starter credits
-      email: "", // This will be updated when user data is synced
+      credits: 10,
+      email: "",
       createdAt: Date.now(),
     });
     return 10;
   },
 });
 
-/* Helper query the UI can call at any time */
 export const myCredits = query({
   args: { clerkId: v.string() },
   handler: async (ctx, { clerkId }) => {
@@ -163,8 +155,6 @@ export const updateUserCredits = async (
     });
 };
 
-// Helpers
-
 export async function userQuery(ctx: QueryCtx, clerkUserId: string) {
   return await ctx.db
     .query("users")
@@ -172,7 +162,6 @@ export async function userQuery(ctx: QueryCtx, clerkUserId: string) {
     .unique();
 }
 
-/** The current user, containing user preferences and Clerk user info. */
 export const currentUser = query((ctx: QueryCtx) => getCurrentUser(ctx));
 
 async function getCurrentUser(ctx: QueryCtx): Promise<Doc<"users"> | null> {

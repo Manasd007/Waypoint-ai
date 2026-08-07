@@ -1,5 +1,5 @@
 "use client";
-import Map from "@/components/plan/Map";
+import dynamic from "next/dynamic";
 import SectionWrapper from "@/components/sections/SectionWrapper";
 import {Skeleton} from "@/components/ui/skeleton";
 import {Doc, Id} from "@/convex/_generated/dataModel";
@@ -15,6 +15,11 @@ import {useMutation} from "convex/react";
 import {api} from "@/convex/_generated/api";
 import {toast} from "@/components/ui/use-toast";
 import {v4 as uuidv4} from "uuid";
+
+const Map = dynamic(() => import("@/components/plan/Map"), {
+  ssr: false,
+  loading: () => <SkeletonForTopPlacesToVisit isMaps />,
+});
 
 type location = {
   lat: number;
@@ -93,8 +98,7 @@ const TopPlacesToVisit = ({
         });
         setIsDeleting(false);
       })
-      .catch((e) => {
-        console.log(e);
+      .catch(() => {
         setIsDeleting(false);
       });
   };

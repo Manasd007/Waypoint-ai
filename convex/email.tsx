@@ -8,7 +8,13 @@ import React from "react";
 import { getIdentityOrThrow } from "./utils";
 import { rateLimiter } from "./rateLimit";
 
-const resend = new Resend("re_YW3HtfS5_8XD87g7Lmenhw3U6128yn7EE");
+function getResend() {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    throw new ConvexError("RESEND_API_KEY environment variable is not set");
+  }
+  return new Resend(apiKey);
+}
 
 export const sendInvite = action({
   args: { planId: v.id("plan"), email: v.string() },
@@ -16,7 +22,7 @@ export const sendInvite = action({
     const identity = await getIdentityOrThrow(ctx);
     const { subject } = identity;
     if (!subject) return;
-    // await rateLimiter.reset(ctx, "sendEmailInvite", { key: subject });
+
     const status = await rateLimiter.check(ctx, "sendEmailInvite", {
       key: subject,
     });
@@ -47,9 +53,10 @@ export const sendInvite = action({
     });
 
     const BASE_URL = process.env.HOSTING_URL ?? "https://travelplannerai.site";
+    const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? "WayPoint <onboarding@resend.dev>";
 
-    const { data, error } = await resend.emails.send({
-      from: "WayPoint <support@waypoint.site>",
+    const { error } = await getResend().emails.send({
+      from: FROM_EMAIL,
       to: args.email,
       subject: `You've been invited to join a travel plan`,
       react: (

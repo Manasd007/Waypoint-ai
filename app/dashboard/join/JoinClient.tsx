@@ -7,7 +7,8 @@ import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache/hooks";
 import { ConvexError } from "convex/values";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "next-nprogress-bar";
 import { useEffect } from "react";
 import joinNow from "@/public/join-now.svg";
 
@@ -78,4 +79,4 @@ const JoinClient = () => {
   );
 };
 
-export default JoinClient; 
+export default JoinClient;

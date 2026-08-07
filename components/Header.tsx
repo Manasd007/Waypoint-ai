@@ -22,8 +22,7 @@ const Header = () => {
   return (
     <header
       className={cn(
-        "w-full border-b bottom-2 border-border/40 z-50 sticky top-0",
-        "bg-background backdrop-blur supports-[backdrop-filter]:bg-background/60",
+        "w-full z-50 sticky top-0 glass-header",
         isCurrentPathHome && "sticky top-0"
       )}
     >
@@ -79,7 +78,7 @@ const Header = () => {
             </AuthLoading>
             <Unauthenticated>
               <ThemeDropdown />
-              <SignInButton mode="modal" />
+              <SignInButton mode="modal" forceRedirectUrl="/dashboard" />
             </Unauthenticated>
             <Authenticated>
               <div className="flex justify-center items-center gap-2">

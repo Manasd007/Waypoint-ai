@@ -1,29 +1,13 @@
-/**
- * This file defines a `runAction` helper function that can be used to retry a
- * Convex action until it succeeds. An action should only be retried if it is
- * safe to do so, i.e., if it's idempotent or doesn't have any unsafe side effects.
- */
-
 import { internalMutation, mutation } from "./_generated/server";
 import { makeFunctionReference } from "convex/server";
 import { internal } from "./_generated/api";
 import { ConvexError, v } from "convex/values";
 
-const DEFAULT_WAIT_BACKOFF = 1000;  // 1 second
-const DEFAULT_RETRY_BACKOFF = 2000; // 2 seconds
+const DEFAULT_WAIT_BACKOFF = 1000;
+const DEFAULT_RETRY_BACKOFF = 2000;
 const DEFAULT_BASE = 2;
-const DEFAULT_MAX_FAILURES = 2;     // Reduced from 16 to 5 to fail faster if there's an iss
+const DEFAULT_MAX_FAILURES = 2;
 
-/**
- * Run and retry action until it succeeds or fails too many times.
- *
- * @param action - Name of the action to run, e.g., `usercode:maybeAction`.
- * @param actionArgs - Arguments to pass to the action, e.g., `{"failureRate": 0.75}`.
- * @param [waitBackoff=DEFAULT_WAIT_BACKOFF (1000)] - Initial delay before checking action status, in milliseconds.
- * @param [retryBackoff=DEFAULT_RETRY_BACKOFF (2000)] - Initial delay before retrying, in milliseconds.
- * @param [base=DEFAULT_BASE (2)] - Base of the exponential backoff.
- * @param [maxFailures=DEFAULT_MAX_FAILURES (5)] - The maximum number of times to retry the action.
- */
 export const runAction = mutation({
     args: {
         action: v.string(),
@@ -164,7 +148,7 @@ export const retry = internalMutation({
             if (maxFailures <= 0) {
                 throw new ConvexError(`Retry failed after ${DEFAULT_MAX_FAILURES} attempts: ${error}`);
             }
-            // Continue retrying if we have failures left
+
             const newJob = await ctx.scheduler.runAfter(
                 args.retryBackoff,
                 makeFunctionReference<"action">(action),

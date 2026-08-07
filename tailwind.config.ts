@@ -18,6 +18,15 @@ const config = {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: [
+          "var(--font-display)",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -89,6 +98,18 @@ const config = {
           "0%, 100%": { translate: "40px" },
           "50%": { translate: "-40px" },
         },
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        "fade-in-up": {
+          from: { opacity: "0", transform: "translateY(16px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "gradient-move": {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -96,6 +117,9 @@ const config = {
         "wiggle1-left-right": "wiggle1 12s infinite ease-in-out forwards",
         "wiggle2-left-right": "wiggle2 12s infinite ease-in-out forwards",
         "wiggle3-left-right": "wiggle3 12s infinite ease-in-out forwards",
+        "fade-in": "fade-in 0.8s ease-out both",
+        "fade-in-up": "fade-in-up 0.7s ease-out both",
+        "gradient-move": "gradient-move 8s ease-in-out infinite",
       },
     },
   },

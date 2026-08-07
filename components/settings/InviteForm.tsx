@@ -23,7 +23,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useToast } from "@/components/ui/use-toast";
 import { useUser } from "@clerk/nextjs";
-import { ShieldX } from "lucide-react";
+import { Send, ShieldX } from "lucide-react";
 import { isRateLimitError } from "@convex-dev/rate-limiter";
 
 const formSchema = z.object({
@@ -107,46 +107,49 @@ const InviteForm = ({ planId }: { planId: string }) => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-4 pt-5 max-w-xl"
+        className="max-w-xl space-y-2"
       >
         <FormField
           control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-bold">Email</FormLabel>
-              <FormControl>
-                <Input
+              <FormLabel className="text-sm font-semibold">
+                Invite by email
+              </FormLabel>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <FormControl>
+                  <Input
+                    disabled={sendingInvite}
+                    type="email"
+                    placeholder="your-co-traveller@example.com"
+                    {...field}
+                    onChange={field.onChange}
+                    value={field.value}
+                  />
+                </FormControl>
+                <Button
+                  type="submit"
                   disabled={sendingInvite}
-                  type="email"
-                  placeholder="your-co-worker@example.com"
-                  {...field}
-                  onChange={field.onChange}
-                  value={field.value}
-                />
-              </FormControl>
+                  className={cn(
+                    "shrink-0 gap-1.5 bg-blue-600 text-white hover:bg-blue-700 hover:text-white"
+                  )}
+                >
+                  {sendingInvite ? (
+                    <>
+                      <Loading className="h-4 w-4" /> Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" /> Send invite
+                    </>
+                  )}
+                </Button>
+              </div>
               <FormMessage />
             </FormItem>
           )}
         />
-
-        <Button
-          type="submit"
-          variant="outline"
-          size="sm"
-          disabled={sendingInvite}
-          className={cn(
-            "text-white hover:text-white bg-blue-500 hover:bg-blue-700"
-          )}
-        >
-          {sendingInvite ? (
-            <div className="flex justify-center items-center gap-2">
-              <Loading className="w-4 h-4" /> Sending Invite...
-            </div>
-          ) : (
-            "Invite"
-          )}
-        </Button>
       </form>
     </Form>
   );

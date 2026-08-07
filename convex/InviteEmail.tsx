@@ -11,8 +11,6 @@ import {
   Button,
   Link,
   Hr,
-  Row,
-  Column,
 } from "@react-email/components";
 import React from "react";
 

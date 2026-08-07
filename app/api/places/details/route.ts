@@ -1,23 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+function getGoogleMapsApiKey(): string | undefined {
+  return process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const { placeId, fields, apiKey } = await request.json();
+    const { placeId, fields } = await request.json();
+    const apiKey = getGoogleMapsApiKey();
 
-    if (!placeId || !apiKey) {
+    if (!placeId) {
       return NextResponse.json(
-        { error: 'Missing required parameters' },
+        { error: 'Missing required parameter: placeId' },
         { status: 400 }
       );
     }
 
-    // Construct the Google Places Details API URL
+    if (!apiKey) {
+      return NextResponse.json(
+        {
+          status: 'REQUEST_DENIED',
+          error_message: 'Google Maps API key is not configured on the server',
+        },
+        { status: 503 }
+      );
+    }
+
     const url = new URL('https://maps.googleapis.com/maps/api/place/details/json');
     url.searchParams.append('place_id', placeId);
     url.searchParams.append('fields', fields || 'name,geometry');
     url.searchParams.append('key', apiKey);
 
-    // Make the request to Google Places Details API
     const response = await fetch(url.toString(), {
       method: 'GET',
       headers: {
@@ -30,8 +43,6 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await response.json();
-
-    // Return the Google API response
     return NextResponse.json(data);
 
   } catch (error) {
@@ -44,4 +55,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-} 
+}

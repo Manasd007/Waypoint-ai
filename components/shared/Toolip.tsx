@@ -4,14 +4,12 @@ import {ReactNode} from "react";
 export function TooltipContainer({
   text,
   children,
-  key = "randomKey",
 }: {
   text: string;
   children: ReactNode;
-  key?: string;
 }) {
   return (
-    <TooltipProvider key={key}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
         <TooltipContent>

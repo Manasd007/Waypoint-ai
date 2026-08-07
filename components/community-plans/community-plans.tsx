@@ -24,7 +24,6 @@ export default function CommunityPlans({
     { companion: companionId },
     { initialNumItems: 8 }
   );
-  console.log({ results, status });
 
   const noPlansToShow =
     results && results.length === 0 && status === "Exhausted";
@@ -82,7 +81,7 @@ export function EmptyPlansIllustration({ className }: { className?: string }) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* SVG from undraw.co (simplified version of https://undraw.co/illustrations -> search "no data") */}
+
       <path
         d="M634.5 206H563V274.5H634.5V206Z"
         fill="currentColor"

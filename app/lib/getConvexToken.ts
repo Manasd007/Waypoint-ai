@@ -12,4 +12,4 @@ export async function getConvexToken() {
     console.error("Auth error:", error);
     return null;
   }
-} 
+}

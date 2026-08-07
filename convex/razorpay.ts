@@ -1,7 +1,7 @@
 "use node";
 
 import { v } from "convex/values";
-import { internalAction, internalMutation } from "./_generated/server";
+import { internalAction } from "./_generated/server";
 import { ensureEnvironmentVariable } from "./http";
 import { internal } from "./_generated/api";
 const {
@@ -45,7 +45,7 @@ type Event = {
       entity: {
         id: string;
         entity: string;
-        amount: number; //need to divide by 100
+        amount: number;
         currency: "INR";
         status: "authorized" | "captured" | "failed";
         order_id: number;
@@ -56,7 +56,7 @@ type Event = {
           email: string;
           phone: string;
         };
-        created_at: number; //need to multiply by 1000 for unix epoch
+        created_at: number;
       };
     };
   };
@@ -68,7 +68,7 @@ export const validateRazorPayRequest = async (
   body: string
 ) => {
   const razorPayWebhookSecret = ensureEnvironmentVariable(
-    "RAZORPAY_WEBHOOK_SECREET"
+    "RAZORPAY_WEBHOOK_SECRET"
   );
 
   const isValid = await validateWebhookSignature(

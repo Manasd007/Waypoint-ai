@@ -1,6 +1,6 @@
 'use server';
 import { auth } from '@clerk/nextjs/server';
- 
+
 export async function getAuthTokenAction() {
   try {
     const { sessionId, getToken } = await auth();
@@ -13,4 +13,4 @@ export async function getAuthTokenAction() {
     console.error("Auth error:", error);
     return undefined;
   }
-} 
+}

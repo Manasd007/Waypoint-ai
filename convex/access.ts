@@ -1,7 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { getPlanAdmin } from "./plan";
-import { Doc } from "./_generated/dataModel";
 
 export const getPlanAccessRecords = query({
   args: {

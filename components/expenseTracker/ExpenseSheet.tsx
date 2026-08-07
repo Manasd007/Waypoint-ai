@@ -34,7 +34,7 @@ import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -129,33 +129,35 @@ export default function ExpenseSheet({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         {edit ? (
-          <span className="hover:underline hover:underline-offset-2 text-blue-600 hover:font-medium cursor-pointer">
+          <span className="cursor-pointer font-medium text-blue-600 underline-offset-2 hover:underline dark:text-blue-400">
             {data?.purpose}
           </span>
         ) : (
           <Button
             size="sm"
-            variant="default"
-            className="bg-blue-500 hover:bg-blue-700 text-white hover:bg-blue-700hover:text-white"
+            className="gap-1.5 bg-blue-600 text-white hover:bg-blue-700"
           >
-            Add a New Expense
+            <Plus className="h-4 w-4" />
+            Add Expense
           </Button>
         )}
       </SheetTrigger>
-      <SheetContent>
-        <SheetHeader>
-          <SheetTitle>{edit ? "Edit Expense" : "Add Expense"}</SheetTitle>
+      <SheetContent className="flex flex-col gap-0 p-0">
+        <SheetHeader className="border-b border-border px-6 py-5 text-left">
+          <SheetTitle className="text-xl">
+            {edit ? "Edit Expense" : "Add Expense"}
+          </SheetTitle>
           <SheetDescription>
-            {edit ? "Edit" : "Add"} your expenses during the travel to
-            efficiently track it at the end.
+            Track what you spend during the trip so you can settle up easily at
+            the end.
           </SheetDescription>
         </SheetHeader>
-        <div className="max-h-[75vh] overflow-y-auto pr-2">
+        <div className="flex-1 overflow-y-auto px-6 py-5">
           <Form {...form}>
             <form
               id="expense-form"
               onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-8 pt-5"
+              className="space-y-5"
             >
               <FormField
                 control={form.control}
@@ -165,7 +167,7 @@ export default function ExpenseSheet({
                     <FormLabel>For</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="What what pupose did you spend?"
+                        placeholder="e.g. Dinner at the beach shack"
                         {...field}
                       />
                     </FormControl>
@@ -225,13 +227,19 @@ export default function ExpenseSheet({
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount({currency})</FormLabel>
+                    <FormLabel>Amount</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        placeholder={`e.g. ${currency} 1000`}
-                        {...field}
-                      />
+                      <div className="relative">
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground">
+                          {currency}
+                        </span>
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          className="pl-8"
+                          {...field}
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -282,17 +290,16 @@ export default function ExpenseSheet({
             </form>
           </Form>
         </div>
-        <div className="sticky bottom-0 left-0 w-full bg-background z-10 pt-4 pb-2 flex justify-end border-t border-border">
+        <div className="border-t border-border px-6 py-4">
           <Button
             type="submit"
             form="expense-form"
-            variant="outline"
             className={cn("w-full text-white hover:text-white", {
-              "bg-teal-500 hover:bg-teal-700": edit,
-              "bg-blue-500 hover:bg-blue-700": !edit,
+              "bg-teal-600 hover:bg-teal-700": edit,
+              "bg-blue-600 hover:bg-blue-700": !edit,
             })}
           >
-            {edit ? "Update" : "Add"} Expense
+            {edit ? "Update Expense" : "Add Expense"}
           </Button>
         </div>
       </SheetContent>

@@ -7,7 +7,7 @@ export default async function PlanPage({
   params: Promise<{ planId: string }>;
   searchParams: Promise<{ isNewPlan?: string }>;
 }) {
-  // Unwrap the promises
+
   const { planId } = await paramsP;
   const { isNewPlan } = await searchP;
 

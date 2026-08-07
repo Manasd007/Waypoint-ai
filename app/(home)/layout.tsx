@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/home/Header";
+import AmbientBackground from "@/components/common/AmbientBackground";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.travelplannerai.site"),
   title: {
@@ -41,11 +42,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="relative flex min-h-svh flex-col overflow-hidden bg-gradient-to-b from-sky-100 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
+      <AmbientBackground />
       <Header />
-      <main className="flex min-h-[calc(100svh-4rem)] flex-col items-center bg-blue-50/40">
-        {children}
-      </main>
-    </>
+      <main className="flex flex-1 flex-col items-center">{children}</main>
+    </div>
   );
 }

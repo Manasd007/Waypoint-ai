@@ -7,7 +7,7 @@ import {useToast} from "@/components/ui/use-toast";
 import {api} from "@/convex/_generated/api";
 import {useMutation} from "convex/react";
 import {ConvexError} from "convex/values";
-import {useRouter} from "next/navigation";
+import {useRouter} from "next-nprogress-bar";
 import {useState} from "react";
 import {Id} from "@/convex/_generated/dataModel";
 

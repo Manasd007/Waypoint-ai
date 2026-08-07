@@ -34,7 +34,7 @@ export const fixImageForAPlan = mutation({
 
 export const updateImageUrlInPlan = mutation({
   args: {},
-  handler: async (ctx, args) => {
+  handler: async (ctx) => {
     const plans = await ctx.db.query("plan").collect();
 
     plans?.forEach(async (plan) => {
@@ -51,15 +51,13 @@ export const updateImageUrlInPlan = mutation({
 });
 
 export const deleteOrphanImnages = mutation({
-  async handler(ctx, args) {
+  async handler(ctx) {
     const planStorageIds = (await ctx.db.query("plan").collect()).map(
       (p) => p.storageId
     );
     const storageIds = (await ctx.db.system.query("_storage").collect()).map(
       (a) => a._id
     );
-    console.log(planStorageIds);
-    console.log(storageIds);
 
     storageIds.forEach(async (id) => {
       if (!planStorageIds.includes(id)) return await ctx.storage.delete(id);
@@ -68,7 +66,7 @@ export const deleteOrphanImnages = mutation({
 });
 
 export const fillDefaultValues = mutation({
-  async handler(ctx, args) {
+  async handler(ctx) {
     const planIds = (await ctx.db.query("plan").collect()).map((p) => p._id);
     planIds?.forEach(async (planId) => {
       await ctx.db.patch(planId, {
@@ -120,10 +118,9 @@ export const fixPlanGenerations = mutation({
 });
 
 export const denormalizeImageUrl = mutation({
-  async handler(ctx, args) {
+  async handler(ctx) {
     const plans = await ctx.db.query("plan").collect();
 
-    // Use Promise.all with map instead of forEach
     await Promise.all(
       plans.map(async (plan) => {
         try {
@@ -133,13 +130,11 @@ export const denormalizeImageUrl = mutation({
               : null;
 
             if (imageUrl) {
-              console.log("inside");
               await ctx.db.patch(plan._id, { imageUrl });
             }
           }
         } catch (error) {
           console.error(`Failed to process plan ${plan._id}:`, error);
-          // You might want to handle the error differently depending on your needs
         }
       })
     );
@@ -147,7 +142,7 @@ export const denormalizeImageUrl = mutation({
 });
 
 export const fixItineraryField = mutation({
-  async handler(ctx, args) {
+  async handler(ctx) {
     const plans = await ctx.db.query("plan").collect();
     for (const plan of plans) {
       if (!Array.isArray(plan.itinerary)) {

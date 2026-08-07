@@ -21,14 +21,22 @@ import {
 import Image from "next/image";
 import {ReactNode, useEffect, useState} from "react";
 
-const Weather = ({placeName}: {placeName: string | undefined}) => {
+const Weather = ({
+  placeName,
+  fromDate,
+  toDate,
+}: {
+  placeName: string | undefined;
+  fromDate?: number | undefined;
+  toDate?: number | undefined;
+}) => {
   const getWeather = useAction(api.weather.getCurrentWeather);
   const {setPlanState} = usePlanContext();
   const [weatherData, setWeatherData] = useState<CurrentWeatherResponse | undefined>(undefined);
 
   useEffect(() => {
     if (!placeName) return;
-    getWeather({placeName: placeName})
+    getWeather({placeName, fromDate, toDate})
       .then((data) => {
         if (data) {
           setWeatherData(data as CurrentWeatherResponse);
@@ -39,7 +47,7 @@ const Weather = ({placeName}: {placeName: string | undefined}) => {
         setWeatherData(undefined);
       })
       .finally(() => setPlanState((state) => ({...state, weather: true})));
-  }, [placeName, getWeather, setPlanState]);
+  }, [placeName, fromDate, toDate, getWeather, setPlanState]);
 
   return (
     <SectionWrapper id="weather">

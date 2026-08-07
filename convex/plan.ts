@@ -13,7 +13,7 @@ import { Doc, Id } from "./_generated/dataModel";
 
 import { ConvexError, v } from "convex/values";
 
-import { generatebatch1, generatebatch2, generatebatch3 } from "../lib/gemini";
+import { generatebatch1, generatebatch2, generatebatch3 } from "../lib/openai";
 import { getCurrentPlanSettings } from "./planSettings";
 import { getIdentityOrThrow } from "./utils";
 
@@ -46,7 +46,6 @@ const getSharedPlans = async (ctx: QueryCtx, userId: string) => {
 
   if (!accessRecords.length) return [];
 
-  // Batch fetch plans
   const planIds = accessRecords.map((record) => record.planId);
   const plans = await Promise.all(planIds.map((id) => ctx.db.get(id)));
 
@@ -60,7 +59,6 @@ export const getAllUsersForAPlan = query({
   handler: async (ctx, args) => {
     const identity = await getIdentityOrThrow(ctx);
 
-    // Parallel fetch of plan and access records using proper indexing
     const [planRecord, accessRecords] = await Promise.all([
       ctx.db.get(args.planId),
       ctx.db
@@ -77,7 +75,6 @@ export const getAllUsersForAPlan = query({
 
     const userIds = [planRecord.userId, ...accessRecords.map((a) => a.userId)];
 
-    // Batch fetch all users in a single query using IN operator
     const users = await Promise.all(
       userIds.map((userId) =>
         ctx.db
@@ -131,68 +128,6 @@ export const getAllPlansForAUser = query({
     );
 
     return data;
-  },
-});
-
-export const getPublicPlans = query({
-  handler: async (ctx, args) => {
-    //DEV
-    // const PUBLIC_PLAN_IDS = [
-    //   "j976a67c74q3xc7y2qsmb604nx6vmezb",
-    //   "j97ca9yx3tb060fzn4q5vkcp9n6vmjrx",
-    //   "j97b73bvd01yz48vee5m4f7qzh6vm5se",
-    //   "j973yvgba3kj2fx4fnzzsyq6rh6vgx2r",
-    //   "j979zkt2b9t48dnd3krfw01rvx6vhavh",
-    //   "j975a4bq83amm742n5k10vfm1s6vgk9p",
-    //   "j979ptn9m6pzvbqx26nmfdhst56vgk45",
-    //   "j9767ymcmq280qjkabpys8ge6s6vgyc1",
-    // ] as Id<"plan">[];
-    //PROD
-    const PUBLIC_PLAN_IDS = [
-      "jd73xpv2e417cnt5fs60w8vwbn6vqfdj",
-      "jd75gwr8yhbqmbq0fkssdppry16vpdk3",
-      "jd72kt9m26299j0d5f97mr3qds6vqtce",
-      "jd7bfx1pet9e4909b29j93qrxx6vpsey",
-      "jd78qtw04cspjvq34y1r3athj96vqa37",
-      "jd7et3d9vqv3y76j5yjmja9qjx6vq85s",
-      "jd74j1rpwdsy0hrk5cv0b0v8416vpm41",
-      "jd7ek50gqv72was2q4fdmmy6n96vqwc8",
-    ] as Id<"plan">[];
-    const plans = await Promise.all(
-      PUBLIC_PLAN_IDS.map((id) => ctx.db.get(id as Id<"plan">))
-    );
-
-    console.log(plans);
-
-    // Filter out null plans and prepare URL fetching
-    const validPlans = plans.filter(
-      (plan): plan is Doc<"plan"> => plan !== null
-    );
-
-    // Batch process plans with their URLs and settings
-    const processedPlans = await Promise.all(
-      validPlans.map(async (plan) => {
-        const url = plan.storageId
-          ? await ctx.storage.getUrl(plan.storageId)
-          : null;
-
-        // Get plan settings for fromDate and toDate
-        const planSettings = await ctx.db
-          .query("planSettings")
-          .withIndex("by_planId", (q) => q.eq("planId", plan._id))
-          .unique();
-
-        return {
-          ...plan,
-          isSharedPlan: false,
-          url,
-          fromDate: planSettings?.fromDate,
-          toDate: planSettings?.toDate,
-        };
-      })
-    );
-
-    return processedPlans;
   },
 });
 
@@ -300,7 +235,6 @@ const fetchEmptyPlan = async (ctx: ActionCtx, planId: string) => {
   });
 };
 
-//Actions to be called for prepareing the plan
 export const prepareBatch1 = action({
   args: {
     planId: v.string(),
@@ -322,7 +256,7 @@ export const prepareBatch1 = action({
 
       if (!completion?.choices?.[0]?.message?.function_call?.arguments) {
         console.error(`No completion received for planId: ${planId}`);
-        throw new ConvexError("No completion received from Gemini");
+        throw new ConvexError("No completion received from OpenAI");
       }
 
       const nameMsg = completion.choices[0].message.function_call.arguments;
@@ -393,7 +327,7 @@ export const prepareBatch2 = action({
 
       if (!completion?.choices?.[0]?.message?.function_call?.arguments) {
         console.error(`No completion received for planId: ${planId}`);
-        throw new ConvexError("No completion received from Gemini");
+        throw new ConvexError("No completion received from OpenAI");
       }
 
       const nameMsg = completion.choices[0].message.function_call.arguments;
@@ -431,7 +365,6 @@ export const prepareBatch3 = action({
     try {
       console.log(`[ITINERARY] Starting prepareBatch3 for plan ${planId}`);
 
-      // Fetch and validate empty plan
       const emptyPlan = await fetchEmptyPlan(ctx, planId);
       console.log(`[ITINERARY] Fetched empty plan:`, {
         planId,
@@ -450,7 +383,6 @@ export const prepareBatch3 = action({
         throw new ConvexError("User prompt is required for generating itinerary");
       }
 
-      // Fetch and validate plan metadata
       const planMetadata = await ctx.runQuery(
         internal.planSettings.getPlanSettings,
         {
@@ -485,36 +417,34 @@ export const prepareBatch3 = action({
         fromDate,
         toDate,
       };
-      console.log(`[ITINERARY] Calling Gemini with prompt:`, {
+      console.log(`[ITINERARY] Calling OpenAI with prompt:`, {
         ...prompt,
-        userPrompt: prompt.userPrompt.substring(0, 100) + "..." // Truncate for logging
+        userPrompt: prompt.userPrompt.substring(0, 100) + "..."
       });
 
-      // Call Gemini with timeout
       const completion = await Promise.race([
         generatebatch3(prompt),
         new Promise((_, reject) => 
-          setTimeout(() => reject(new Error("Gemini API call timed out")), 30000)
+          setTimeout(() => reject(new Error("OpenAI API call timed out")), 30000)
         )
       ]).catch(error => {
-        console.error(`[ITINERARY] Gemini API call failed for planId: ${planId}`, {
+        console.error(`[ITINERARY] OpenAI API call failed for planId: ${planId}`, {
           error: error instanceof Error ? error.message : String(error),
           prompt: prompt.userPrompt.substring(0, 100) + "..."
         });
-        throw new ConvexError(`Gemini API call failed: ${error instanceof Error ? error.message : String(error)}`);
+        throw new ConvexError(`OpenAI API call failed: ${error instanceof Error ? error.message : String(error)}`);
       });
 
-      // Type guard for Gemini completion
       if (!completion || typeof completion !== 'object' || !('choices' in completion)) {
         console.error(`[ITINERARY] Invalid completion format for planId: ${planId}`);
-        throw new ConvexError("Invalid completion format received from Gemini");
+        throw new ConvexError("Invalid completion format received from OpenAI");
       }
 
       const choices = completion.choices;
       if (!Array.isArray(choices) || choices.length === 0 || 
           !choices[0]?.message?.function_call?.arguments) {
         console.error(`[ITINERARY] Invalid completion structure for planId: ${planId}`);
-        throw new ConvexError("Invalid completion structure received from Gemini");
+        throw new ConvexError("Invalid completion structure received from OpenAI");
       }
 
       const nameMsg = choices[0].message.function_call.arguments;
@@ -526,12 +456,11 @@ export const prepareBatch3 = action({
       } catch (error) {
         console.error(`[ITINERARY] Failed to parse completion arguments for planId: ${planId}`, {
           error: error instanceof Error ? error.message : String(error),
-          arguments: nameMsg.substring(0, 100) + "..." // Truncate for logging
+          arguments: nameMsg.substring(0, 100) + "..."
         });
-        throw new ConvexError("Failed to parse Gemini response");
+        throw new ConvexError("Failed to parse OpenAI response");
       }
 
-      // Validate parsed data
       if (!parsedData.itinerary?.length || !parsedData.topplacestovisit?.length) {
         console.error(`[ITINERARY] Invalid itinerary data for planId: ${planId}`, {
           hasItinerary: !!parsedData.itinerary?.length,
@@ -540,7 +469,6 @@ export const prepareBatch3 = action({
         throw new ConvexError("Generated itinerary data is incomplete");
       }
 
-      // Validate coordinates
       const invalidPlaces = parsedData.topplacestovisit.filter(
         place => !place.coordinates?.lat || !place.coordinates?.lng
       );
@@ -570,7 +498,6 @@ export const prepareBatch3 = action({
   },
 });
 
-//Mutation Patches after Gemini responds
 export const updateAboutThePlaceBestTimeToVisit = internalMutation({
   args: {
     planId: v.id("plan"),
@@ -673,8 +600,6 @@ export const updateItineraryTopPlacesToVisit = internalMutation({
     });
   },
 });
-
-//edit in UI
 
 export const updatePartOfPlan = mutation({
   args: {

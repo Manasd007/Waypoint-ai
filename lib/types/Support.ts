@@ -2,7 +2,6 @@ import { CountryCode } from "./CountryCode";
 import { Coordinate } from "./Unit";
 import { WeatherCondition } from "./WeatherConditions";
 
-
 export interface Weather {
     id: WeatherCondition;
     main: string;
@@ -10,44 +9,40 @@ export interface Weather {
     icon: string;
 }
 
-// Internal Value for the API, its not 100% clear what value this could be. 2 Definitive values are 'stations' and 'cities' rn
 export type Base = 'stations' | 'cities' | string;
 
 export interface Main {
     temp: number;
     feels_like: number;
-    pressure: number; // Pressure in hPa
-    humidity: number; // in %
-    temp_min: number; // Unit Default: Kelvin, Metric: Celsius, Imperial: Fahrenheit.
+    pressure: number;
+    humidity: number;
+    temp_min: number;
     temp_max: number;
-    sea_level: number; // Pressure in hPa at sea_level
-    grnd_level: number; // Pressure in hPa at grnd_level
+    sea_level: number;
+    grnd_level: number;
 }
 
 export type Visibility = number;
 
 export interface Wind {
-    speed: number; // Wind speed. Unit Default: meter/sec, Metric: meter/sec, Imperial: miles/hour.
-    deg: number; // Wind direction, degrees (meteorological)
-    gust?: number; // Wind gust. Unit Default: meter/sec, Metric: meter/sec, Imperial: miles/hour.
+    speed: number;
+    deg: number;
+    gust?: number;
 }
 
 export interface Clouds {
-    all: number; // Cloudiness, %
+    all: number;
 }
 
 export interface ForecastPrecipitation {
-    '3h': number; // Rain volume for the last 3 hours, mm
+    '3h': number;
 }
 
 export interface Precipitation extends ForecastPrecipitation {
-    '1h'?: number; // Rain volume for the last 1 hour, mm
+    '1h'?: number;
 }
 
-// Time of data calculation, unix, UTC#
 export type Time = number;
-
-
 
 export type CityId = number;
 
@@ -57,7 +52,7 @@ export interface City {
     coord: Coordinate;
     country: CountryCode;
     population: number;
-    timezone: number; // Shift in seconds from UTC
-    sunrise: Time; // Sunrise time, unix, UTC
-    sunset: Time; // Sunset time, unix, UTC
+    timezone: number;
+    sunrise: Time;
+    sunset: Time;
 }

@@ -5,12 +5,13 @@ export default function MenuItems() {
   return (
     <>
       {navlinks.map((link) => (
-        <li
-          key={link.id}
-          className="hover:underline hover:underline-offset-4 transition-all duration-300 cursor-pointer 
-          text-foreground"
-        >
-          <Link href={`/#${link.id}`}>{link.text}</Link>
+        <li key={link.id}>
+          <Link
+            href={`/#${link.id}`}
+            className="block rounded-full px-4 py-2 text-muted-foreground transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground"
+          >
+            {link.text}
+          </Link>
         </li>
       ))}
     </>

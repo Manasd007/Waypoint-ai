@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "next-nprogress-bar";
 import { FiltersType, NavMain } from "@/components/nav-main";
 import {
   Sidebar,
@@ -14,7 +15,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setOpenMobile } = useSidebar();
-  // Get current filters from URL
+
   const getCurrentFilters = React.useCallback((): FiltersType => {
     return {
       companionId: searchParams.get("companionId") || "",
@@ -26,31 +27,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const handleFilterChange = (newFilters: FiltersType) => {
     const updatedSearchParams = new URLSearchParams(searchParams.toString());
 
-    // Handle pageNo
     updatedSearchParams.delete("pageNumber");
 
-    // Handle companionId
     if (newFilters.companionId) {
       updatedSearchParams.set("companionId", newFilters.companionId);
     } else {
       updatedSearchParams.delete("companionId");
     }
 
-    // Handle location
     if (newFilters.location) {
       updatedSearchParams.set("location", newFilters.location);
     } else {
       updatedSearchParams.delete("location");
     }
 
-    // Create the new URL
     const newUrl = `${window.location.pathname}?${updatedSearchParams.toString()}`;
     setOpenMobile(false);
-    // Update the URL
+
     router.push(newUrl);
   };
 
-  // Get current filters from URL
   const currentFilters = getCurrentFilters();
 
   return (

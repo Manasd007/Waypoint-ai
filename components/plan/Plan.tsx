@@ -98,7 +98,11 @@ const Plan = ({ planId }: PlanProps) => {
         content={plan?.abouttheplace}
         allowEdit={true}
       />
-      <Weather placeName={plan?.nameoftheplace} />
+      <Weather
+        placeName={plan?.nameoftheplace}
+        fromDate={plan?.fromDate ?? undefined}
+        toDate={plan?.toDate ?? undefined}
+      />
       <TopActivities
         activities={plan?.adventuresactivitiestodo}
         planId={planId}

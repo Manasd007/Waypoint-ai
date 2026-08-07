@@ -19,7 +19,8 @@ import {
 } from "@/components/ui/popover";
 import { useQuery } from "convex-helpers/react/cache/hooks";
 import { api } from "@/convex/_generated/api";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
+import { useRouter } from "next-nprogress-bar";
 
 export default function PlanComboBox() {
   const [open, setOpen] = React.useState(false);

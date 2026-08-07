@@ -1,35 +1,51 @@
 import GeneratePlanButton from "@/components/GeneratePlanButton";
-import {Lightbulb} from "lucide-react";
 import TravelHero from "@/components/home/TravelHero";
+import Link from "next/link";
 
 const Banner = () => {
   return (
-    <section className="lg:px-20 px-5 py-2 bg-background w-full h-full flex lg:flex-row flex-col lg:justify-between justify-center items-center gap-5 min-h-[calc(100svh-4rem)]">
-      <article className="flex flex-col h-full justify-center items-start lg:flex-1 w-full max-w-2xl mx-auto">
-        <h1 className="font-bold lg:text-7xl md:text-5xl text-4xl font-sans text-left w-full leading-tight mb-6">
-          From <span className="text-blue-500">Idea</span> to <span className="text-blue-500">Itinerary</span>.<br /> Instantly.
-        </h1>
+    <section className="w-full px-5 pb-16 pt-10 md:pt-16 lg:px-20">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
 
-        <div className="mt-2 mb-8 w-full space-y-4">
-          <div className="flex items-center gap-2">
-            <Lightbulb className="text-yellow-500 h-6 w-6" />
-            <span className="font-semibold text-lg">Tell us the vibe</span>
-          </div>
-          <div>
-            <span className="text-blue-400 font-semibold text-lg">weekend, lively streets, wallet-friendly</span>
-          </div>
-          <p className="text-muted-foreground font-medium text-base md:max-w-xl leading-relaxed">
-            We map the markets, book the bites, and plot the moments. You just show up.
+        <div className="flex animate-fade-in-up flex-col items-start">
+          <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
+            From{" "}
+            <span className="bg-gradient-to-r from-blue-500 via-cyan-500 to-purple-500 bg-clip-text text-transparent">
+              Idea
+            </span>
+            <br />
+            to{" "}
+            <span className="bg-gradient-to-r from-blue-500 via-cyan-500 to-purple-500 bg-clip-text text-transparent">
+              Itinerary
+            </span>
+            .
+            <br />
+            Instantly.
+          </h1>
+
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            Tell us the vibe. WayPoint maps the markets, finds the food, reads
+            the weather, and plots every single day. You just show up.
           </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <GeneratePlanButton />
+            <Link
+              href="#public-plans"
+              className="text-sm font-semibold text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+              Explore community trips →
+            </Link>
+          </div>
         </div>
 
-        <div className="w-full flex justify-start mb-8">
-          <GeneratePlanButton />
-        </div>
-      </article>
-      <figure className="h-full lg:flex-1 flex-1 overflow-hidden">
-        <TravelHero />
-      </figure>
+        <figure className="relative hidden animate-fade-in items-center justify-center lg:flex">
+          <div className="absolute inset-10 -z-10 rounded-full bg-gradient-to-tr from-blue-400/30 via-cyan-300/20 to-purple-400/30 blur-3xl" />
+          <div className="h-[560px] w-full">
+            <TravelHero />
+          </div>
+        </figure>
+      </div>
     </section>
   );
 };

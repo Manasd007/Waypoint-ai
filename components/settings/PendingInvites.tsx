@@ -9,6 +9,9 @@ import { useQuery } from "convex-helpers/react/cache/hooks";
 import { ConvexError } from "convex/values";
 import { getDisplayName } from "@/lib/utils";
 import { useTransition } from "react";
+import { Badge } from "@/components/ui/badge";
+import UserAvatar from "@/components/common/UserAvatar";
+import { Clock } from "lucide-react";
 
 const PendingInvites = ({ planId }: { planId: string }) => {
   const invites = useQuery(api.invite.getInvites, { planId });
@@ -38,34 +41,42 @@ const PendingInvites = ({ planId }: { planId: string }) => {
   };
 
   return (
-    <div className="mt-5">
-      <div className="mb-2 font-bold text-sm">Pending Invites</div>
-      <div className="flex flex-col gap-3 max-w-lg">
-        {invites.map((invite) => (
-          <div
-            key={invite._id}
-            className="px-5 py-2 
-                        border border-solid border-border 
-                        shadow-sm rounded-md
-                        flex gap-5 justify-between items-center"
-          >
-            <span className="text-sm text-muted-foreground">
-              {getDisplayName(
-                invite.firstName,
-                invite?.lastName,
-                invite?.email
-              )}
-            </span>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => revokeEmailInvite(invite._id, invite.email)}
-              disabled={isPending}
+    <div>
+      <div className="mb-3 flex items-center gap-2">
+        <h3 className="text-sm font-semibold">Pending invites</h3>
+        <Badge variant="warning">{invites.length}</Badge>
+      </div>
+      <div className="flex max-w-lg flex-col gap-2">
+        {invites.map((invite) => {
+          const name = getDisplayName(
+            invite.firstName,
+            invite?.lastName,
+            invite?.email
+          );
+          return (
+            <div
+              key={invite._id}
+              className="flex items-center gap-3 rounded-lg border border-border p-3"
             >
-              Revoke
-            </Button>
-          </div>
-        ))}
+              <UserAvatar name={name} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{name}</p>
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Clock className="h-3 w-3" /> Awaiting response
+                </span>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => revokeEmailInvite(invite._id, invite.email)}
+                disabled={isPending}
+              >
+                Revoke
+              </Button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

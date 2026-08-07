@@ -36,7 +36,7 @@ const formSchema = z.object({
     })
     .refine((data) => data.to >= data.from, {
       message: "End date cannot be before start date",
-      path: ["to"], // Associates the error with the 'to' field
+      path: ["to"],
     }),
   activityPreferences: z.array(z.string()),
   companion: z.optional(z.string()),
@@ -56,6 +56,7 @@ const NewPlanForm = ({
   const { toast } = useToast();
   const form = useForm<formSchemaType>({
     resolver: zodResolver(formSchema),
+    mode: "onChange",
     defaultValues: {
       activityPreferences: [],
       companion: undefined,
@@ -67,9 +68,9 @@ const NewPlanForm = ({
     },
   });
 
-  // Handle place selection from autocomplete
-  const handlePlaceSelect = (placeId: string, description: string) => {
-    form.setValue("placeName", description);
+  const handlePlaceSelect = (_placeId: string, description: string) => {
+    form.setValue("placeName", description, { shouldValidate: true });
+    form.clearErrors("placeName");
     setSelectedFromList(true);
   };
 
@@ -92,7 +93,6 @@ const NewPlanForm = ({
           title: "Error",
           description: "Error received from server action",
         });
-        console.log({ planId });
       }
     });
   }
@@ -110,7 +110,6 @@ const NewPlanForm = ({
       const planId = await generatePlanAction(values);
       closeModal(false);
       if (planId === null) {
-        console.log("Error received from server action");
         toast({
           title: "Error",
           description: "Error received from server action",
@@ -199,9 +198,7 @@ const NewPlanForm = ({
             onClick={() => form.handleSubmit(onSubmitEmptyPlan)()}
             aria-label="generate plan"
             type="submit"
-            disabled={
-              pendingEmptyPlan || pendingAIPlan || !form.formState.isValid
-            }
+            disabled={pendingEmptyPlan || pendingAIPlan}
             className="bg-blue-500 text-white hover:bg-blue-600 w-full"
           >
             {pendingEmptyPlan ? (
@@ -221,9 +218,7 @@ const NewPlanForm = ({
             onClick={() => form.handleSubmit(onSubmitAIPlan)()}
             aria-label="generate AI plan"
             type="submit"
-            disabled={
-              pendingAIPlan || pendingEmptyPlan || !form.formState.isValid
-            }
+            disabled={pendingAIPlan || pendingEmptyPlan}
             className="bg-indigo-500 text-white hover:bg-indigo-600 w-full group"
           >
             {pendingAIPlan ? (

@@ -3,21 +3,21 @@ import { internal } from "./_generated/api";
 import { action, internalMutation, query } from "./_generated/server";
 import { createApi } from "unsplash-js";
 import { Id } from "./_generated/dataModel";
-import { getIdentityOrThrow } from "./utils";
-
-const unsplashApi = createApi({
-  // Don't forget to set your access token here!
-  // See https://unsplash.com/developers
-  accessKey: process.env.UNSPLASH_ACCESS_KEY!,
-});
 
 export const generateAndStore = action({
   args: { prompt: v.string(), planId: v.id("plan") },
   handler: async (ctx, { planId, prompt }) => {
+    const accessKey = process.env.UNSPLASH_ACCESS_KEY;
+    if (!accessKey) {
+      console.warn(
+        `UNSPLASH_ACCESS_KEY not set — skipping cover image for plan ${planId}`
+      );
+      return null;
+    }
+
     const name = prompt.split(",")[0] ?? prompt;
 
-    // Not shown: generate imageUrl from `prompt`
-    const imageObject = await unsplashApi.search.getPhotos({
+    const imageObject = await createApi({ accessKey }).search.getPhotos({
       query: name,
       page: 1,
       perPage: 1,
@@ -30,13 +30,11 @@ export const generateAndStore = action({
       return null;
     }
 
-    // Download the image
     const response = await fetch(
       imageObject?.response?.results[0].urls.regular!
     );
     const image = await response.blob();
 
-    // Store the image in Convex
     const storageId: Id<"_storage"> = await ctx.storage.store(image);
 
     const imageUrl = await ctx.storage.getUrl(storageId);
@@ -45,7 +43,6 @@ export const generateAndStore = action({
       return;
     }
 
-    // Write `storageId` to a document
     await ctx.runMutation(internal.images.updateStorageId, {
       storageId,
       planId,

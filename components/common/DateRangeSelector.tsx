@@ -66,21 +66,20 @@ const DateRangeSelector = ({
         <Calendar
           month={value?.from}
           mode="range"
-          numberOfMonths={isMobile ? 1 : 2} // Responsive month count
+          numberOfMonths={isMobile ? 1 : 2}
           max={10}
           selected={value}
           onSelect={(e) => {
             onChange(e);
-            console.log(e);
             if (!isMobile && e?.from && e.to) {
               setDateRangePopoverOpen(false);
             }
           }}
           disabled={(date) => date < new Date("1900-01-01")}
-          initialFocus={!isMobile} // Disable auto-focus on mobile
+          initialFocus={!isMobile}
           classNames={{
-            day: "h-10 w-10 text-sm", // Larger touch targets
-            cell: "py-1 px-0.5", // Better spacing
+            day: "h-10 w-10 text-sm",
+            cell: "py-1 px-0.5",
           }}
         />
         <div className="w-full flex justify-end pr-5 pb-3 gap-2">

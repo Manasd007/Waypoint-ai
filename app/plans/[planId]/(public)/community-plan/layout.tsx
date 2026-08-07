@@ -14,13 +14,13 @@ export async function generateMetadata(
   }
 ): Promise<Metadata> {
   const { planId } = await params;
-  
+
   if (!planId || typeof planId !== 'string') {
     return {
       title: "Plan Not Found!",
     };
   }
-  
+
   const token = await getAuthToken();
 
   try {
@@ -48,7 +48,7 @@ export default async function RootLayout({
   params: Promise<{planId: string}>;
 }) {
   const { planId } = await params;
-  
+
   return (
     <>
       <Header isPublic={true} />

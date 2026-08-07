@@ -133,11 +133,11 @@ export default function DataTable({
           )}
         </div>
       </div>
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-lg border border-border">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-muted/50">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead key={header.id}>

@@ -38,7 +38,7 @@ const ItineraryDayForm = ({planId, setOpen}: ItineraryDayFormProps) => {
     isValid,
     errors,
     isDirty,
-  } = useItineraryForm(planId);
+  } = useItineraryForm();
 
   const updateItinerary = useMutation(api.plan.addDayInItinerary);
 

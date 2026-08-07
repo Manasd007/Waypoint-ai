@@ -7,6 +7,8 @@ const isPublic = createRouteMatcher([
   '/api/get-token',
   '/api/places/autocomplete',
   '/api/places/details',
+  '/api/places/search',
+  '/api/cities/search',
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

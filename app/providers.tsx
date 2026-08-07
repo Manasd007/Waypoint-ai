@@ -27,10 +27,14 @@ export function AuthBootstrapper({ children }: { children: ReactNode }) {
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY!}>
-      {/* Convex needs Clerk's context */}
+    <ClerkProvider
+      publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY!}
+      signInFallbackRedirectUrl="/dashboard"
+      signUpFallbackRedirectUrl="/dashboard"
+    >
+
       <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
-        {/* 👇 satisfies useQuery from convex-helpers */}
+
         <ConvexQueryCacheProvider>
           <AuthBootstrapper>
             {children}

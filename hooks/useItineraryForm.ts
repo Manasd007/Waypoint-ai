@@ -1,10 +1,9 @@
 import { ItineraryValidationSchema } from "@/components/addNewItineraryDay/ItineraryValidationSchema";
 import { useZodForm } from "@/hooks/useZodForm";
 import { useRef } from "react";
-import { useFieldArray, FieldArrayWithId } from 'react-hook-form';
-import { z } from "zod";
+import { useFieldArray } from 'react-hook-form';
 
-const useItineraryForm = (planId: string) => {
+const useItineraryForm = () => {
 
     const ref = useRef({
         afternoon: false,
@@ -34,7 +33,6 @@ const useItineraryForm = (planId: string) => {
         },
         mode: "onTouched",
     });
-
 
     const {
         fields: morningFields,
@@ -138,6 +136,5 @@ const useItineraryForm = (planId: string) => {
         }
     )
 }
-
 
 export default useItineraryForm

@@ -163,7 +163,7 @@ export const updatePlanPrivacy = mutation({
         "Unable to published the Plan as we could not find it."
       );
     if (isPublished) {
-      // Type-safe validation
+
       const requiredFields: {
         name: keyof Doc<"plan">;
         displayName: string;

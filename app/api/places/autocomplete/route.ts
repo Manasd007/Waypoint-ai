@@ -1,37 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+function getGoogleMapsApiKey(): string | undefined {
+  return process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const { input, types, apiKey } = await request.json();
+    const { input, types } = await request.json();
+    const apiKey = getGoogleMapsApiKey();
 
-    if (!input || !apiKey) {
+    if (!input) {
       return NextResponse.json(
-        { error: 'Missing required parameters' },
+        { error: 'Missing required parameter: input' },
         { status: 400 }
       );
     }
 
-    // Debug: Check if API key looks valid
-    if (!apiKey.startsWith('AIza')) {
-      console.error('Invalid API key format. Google Maps API keys should start with "AIza"');
+    if (!apiKey) {
       return NextResponse.json(
-        { 
+        {
           status: 'REQUEST_DENIED',
-          error_message: 'Invalid API key format. Google Maps API keys should start with "AIza"'
+          error_message: 'Google Maps API key is not configured on the server',
         },
-        { status: 400 }
+        { status: 503 }
       );
     }
 
-    // Construct the Google Places API URL
     const url = new URL('https://maps.googleapis.com/maps/api/place/autocomplete/json');
     url.searchParams.append('input', input);
     url.searchParams.append('types', types || '(regions)');
     url.searchParams.append('key', apiKey);
 
-    console.log('Making request to Google Places API with URL:', url.toString().replace(apiKey, 'API_KEY_HIDDEN'));
-
-    // Make the request to Google Places API
     const response = await fetch(url.toString(), {
       method: 'GET',
       headers: {
@@ -44,13 +43,6 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await response.json();
-    
-    console.log('Google API response status:', data.status);
-    if (data.status !== 'OK') {
-      console.error('Google API error details:', data);
-    }
-
-    // Return the Google API response
     return NextResponse.json(data);
 
   } catch (error) {
@@ -63,4 +55,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-} 
+}

@@ -5,6 +5,7 @@ export const batch1Schema = {
         besttimetovisit: { type: "string" },
     },
     required: ["abouttheplace", "besttimetovisit"],
+    additionalProperties: false,
 };
 
 export const batch2Schema = {
@@ -24,6 +25,7 @@ export const batch2Schema = {
         },
     },
     required: ["adventuresactivitiestodo", "localcuisinerecommendations", "packingchecklist"],
+    additionalProperties: false,
 };
 
 export const batch3Schema = {
@@ -44,6 +46,7 @@ export const batch3Schema = {
                                 brief: { type: "string" },
                             },
                             required: ["description", "brief"],
+                            additionalProperties: false,
                         },
                     },
                     afternoon: {
@@ -55,6 +58,7 @@ export const batch3Schema = {
                                 brief: { type: "string" },
                             },
                             required: ["description", "brief"],
+                            additionalProperties: false,
                         },
                     },
                     evening: {
@@ -66,10 +70,12 @@ export const batch3Schema = {
                                 brief: { type: "string" },
                             },
                             required: ["description", "brief"],
+                            additionalProperties: false,
                         },
                     },
                 },
                 required: ["title", "morning", "afternoon", "evening"],
+                additionalProperties: false,
             },
         },
         topplacestovisit: {
@@ -85,11 +91,14 @@ export const batch3Schema = {
                             lng: { type: "number" },
                         },
                         required: ["lat", "lng"],
+                        additionalProperties: false,
                     },
                 },
                 required: ["name", "coordinates"],
+                additionalProperties: false,
             },
         },
     },
     required: ["itinerary", "topplacestovisit"],
-}; 
+    additionalProperties: false,
+};

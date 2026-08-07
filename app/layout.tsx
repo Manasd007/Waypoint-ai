@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Montserrat_Alternates } from "next/font/google";
+import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 
 import { Providers } from "./providers";
@@ -9,10 +9,17 @@ import { Toaster } from "@/components/ui/toaster";
 
 import "./globals.css";
 
-const montserrat = Montserrat_Alternates({
-  weight: ["500"],
-  subsets: ["latin", "cyrillic"],
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
   display: "swap",
+  variable: "--font-sans",
+});
+
+const display = Sora({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+  variable: "--font-display",
 });
 
 export const metadata: Metadata = {
@@ -55,10 +62,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={montserrat.className}>
-        {/* Auth -> Convex -> Cache */}
+      <body className={`${sans.variable} ${display.variable} font-sans`}>
+
         <Providers>
-          {/* UI-only providers */}
+
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
